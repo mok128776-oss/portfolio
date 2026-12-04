@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>نظام إدارة نتائج الطلاب</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background-color: #f2f2f2;
+            font-family: Arial;
+        }
+
+        .card {
+            border: none;
+        }
+
+        h1, h3 {
+            color: #34495e;
+        }
+
+        .btn {
+            padding: 8px 20px;
+        }
+
+        table {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-5">
+
+        <h1 class="text-center mb-4">
+            نظام إدارة نتائج الطلاب
+        </h1>
+
+        <div class="card p-4 shadow">
+
+            <h3>إضافة طالب جديد</h3>
+
+            <label>اسم الطالب</label>
+            <input type="text" id="studentName" class="form-control mb-3">
+
+            <label>درجة المادة الأولى</label>
+            <input type="number" id="grade1" class="form-control mb-3">
+
+            <label>درجة المادة الثانية</label>
+            <input type="number" id="grade2" class="form-control mb-3">
+
+            <label>درجة المادة الثالثة</label>
+            <input type="number" id="grade3" class="form-control mb-3">
+
+            <label>نسبة الحضور</label>
+            <input type="number" id="attendance" class="form-control mb-3">
+
+            <div>
+                <button class="btn btn-primary" onclick="addStudent()">
+                    إضافة طالب
+                </button>
+
+                <button class="btn btn-success" onclick="mercy()">
+                    تفعيل لجنة الرأفة
+                </button>
+            </div>
+
+        </div>
+
+        <div id="message" class="mt-3"></div>
+
+        <div class="card p-4 mt-4 shadow">
+
+            <h3>قائمة الطلاب</h3>
+
+            <div id="students">
+                لا يوجد طلاب حتى الآن
+            </div>
+
+        </div>
+
+        <div class="card p-4 mt-4 mb-5 shadow">
+
+            <h3>التقرير النهائي للجنة الرأفة</h3>
+
+            <div id="report">
+                التقرير سيظهر هنا
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        let students = [];
+
+        // اضافة طالب
+        function addStudent() {
+
+            let name = document.getElementById("studentName").value;
+            let g1 = document.getElementById("grade1").value;
+            let g2 = document.getElementById("grade2").value;
+            let g3 = document.getElementById("grade3").value;
+            let attendance = document.getElementById("attendance").value;
+
+            if (name == "" || g1 == "" || g2 == "" || g3 == "" || attendance == "") {
+
+                document.getElementById("message").innerHTML = "من فضلك ادخل كل البيانات";
+
+            }
+
+            else if (Number(g1) < 0 || Number(g1) > 100 ||
+                     Number(g2) < 0 || Number(g2) > 100 ||
+                     Number(g3) < 0 || Number(g3) > 100 ||
+                     Number(attendance) < 0 || Number(attendance) > 100) {
+
+                document.getElementById("message").innerHTML = "ادخل درجات صحيحة";
+
+            }
+
+            else {
+
+                g1 = Number(g1);
+                g2 = Number(g2);
+                g3 = Number(g3);
+                attendance = Number(attendance);
+
+                let total = g1 + g2 + g3;
+                let status = "راسب";
+
+                if (g1 >= 50 && g2 >= 50 && g3 >= 50) {
+                    status = "ناجح";
+                }
+
+                let student = {
+                    name: name,
+                    g1: g1,
+                    g2: g2,
+                    g3: g3,
+                    attendance: attendance,
+                    total: total,
+                    percentage: total / 300 * 100,
+                    status: status,
+                    mercy: 0
+                };
+
+                students.push(student);
+
+                showStudents();
+
+                document.getElementById("studentName").value = "";
+                document.getElementById("grade1").value = "";
+                document.getElementById("grade2").value = "";
+                document.getElementById("grade3").value = "";
+                document.getElementById("attendance").value = "";
+
+                document.getElementById("message").innerHTML = "";
+            }
+        }
+
+
+        // عرض الطلاب
+        function showStudents() {
+
+            let html = `
+                <table class="table table-bordered">
+
+                <tr>
+                    <th>الاسم</th>
+                    <th>المادة الأولى</th>
+                    <th>المادة الثانية</th>
+                    <th>المادة الثالثة</th>
+                    <th>المجموع</th>
+                    <th>النسبة</th>
+                    <th>الحضور</th>
+                    <th>الحالة</th>
+                </tr>
+            `;
+
+            for (let i = 0; i < students.length; i++) {
+
+                let s = students[i];
+
+                html += `
+                    <tr>
+                        <td>${s.name}</td>
+                        <td>${s.g1}</td>
+                        <td>${s.g2}</td>
+                        <td>${s.g3}</td>
+                        <td>${s.total}</td>
+                        <td>${s.percentage.toFixed(2)}%</td>
+                        <td>${s.attendance}%</td>
+                        <td>${s.status}</td>
+                    </tr>
+                `;
+            }
+
+            html += "</table>";
+
+            document.getElementById("students").innerHTML = html;
+        }
+
+
+        // لجنة الرأفة
+        function mercy() {
+
+            if (students.length == 0) {
+
+                document.getElementById("message").innerHTML = "لا يوجد طلاب";
+
+            }
+
+            else {
+
+                let helped = 0;
+
+                for (let i = 0; i < students.length; i++) {
+
+                    let s = students[i];
+
+                    if (s.status == "راسب" && s.attendance >= 75 && s.mercy == 0) {
+
+                        if (s.g1 >= 45 && s.g1 < 50) {
+                            s.mercy = 50 - s.g1;
+                            s.g1 = 50;
+                        }
+
+                        else if (s.g2 >= 45 && s.g2 < 50) {
+                            s.mercy = 50 - s.g2;
+                            s.g2 = 50;
+                        }
+
+                        else if (s.g3 >= 45 && s.g3 < 50) {
+                            s.mercy = 50 - s.g3;
+                            s.g3 = 50;
+                        }
+
+                        if (s.mercy > 0) {
+
+                            s.total = s.g1 + s.g2 + s.g3;
+                            s.percentage = s.total / 300 * 100;
+
+                            if (s.g1 >= 50 && s.g2 >= 50 && s.g3 >= 50) {
+                                s.status = "ناجح";
+                            }
+
+                            helped++;
+                        }
+                    }
+                }
+
+                showStudents();
+                showReport(helped);
+
+                document.getElementById("message").innerHTML = "";
+            }
+        }
+
+
+        // التقرير النهائي
+        function showReport(helped) {
+
+            let passed = 0;
+            let failed = 0;
+
+            for (let i = 0; i < students.length; i++) {
+
+                if (students[i].status == "ناجح") {
+                    passed++;
+                }
+
+                else {
+                    failed++;
+                }
+            }
+
+            document.getElementById("report").innerHTML = `
+                <p>عدد الطلاب الكلي: ${students.length}</p>
+                <p>عدد الناجحين: ${passed}</p>
+                <p>عدد الراسبين: ${failed}</p>
+                <p>عدد المستفيدين من الرأفة: ${helped}</p>
+            `;
+        }
+
+    </script>
+
+</body>
+</html>
